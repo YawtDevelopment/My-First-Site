@@ -18,5 +18,11 @@
   display: block;
 }
 .field-error {
+  margin: 0.35rem 0 0;
   color: var(--danger);
+  font-weight: 700;
+}
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--danger);
 }

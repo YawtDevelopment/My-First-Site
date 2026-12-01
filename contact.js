@@ -2,45 +2,77 @@
   const form = document.getElementById('contact-form');
   if (!form) return;
 
+  const status = document.getElementById('form-status');
   const fields = [
-    { input: document.getElementById('name'), error: document.getElementById('name-error'), message: 'Please enter your full name.' },
-    { input: document.getElementById('email'), error: document.getElementById('email-error'), message: 'Please enter a valid email address.' },
-    { input: document.getElementById('subject'), error: document.getElementById('subject-error'), message: 'Please enter a subject or topic.' },
-    { input: document.getElementById('message'), error: document.getElementById('message-error'), message: 'Please enter a message.' }
+    {
+      input: document.getElementById('full-name'),
+      error: document.getElementById('full-name-error'),
+      emptyMessage: 'Please enter your full name.'
+    },
+    {
+      input: document.getElementById('email'),
+      error: document.getElementById('email-error'),
+      emptyMessage: 'Please enter your email address.',
+      validate: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+        ? ''
+        : 'Please enter a valid email address (for example, name@domain.com).'
+    },
+    {
+      input: document.getElementById('website'),
+      error: document.getElementById('website-error'),
+      emptyMessage: 'Please enter a website URL.',
+      validate: (value) => {
+        try {
+          const parsed = new URL(value);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+            ? ''
+            : 'URL must use http:// or https://.';
+        } catch {
+          return 'Please enter a valid URL (for example, https://example.com).';
+        }
+      }
+    },
+    {
+      input: document.getElementById('message'),
+      error: document.getElementById('message-error'),
+      emptyMessage: 'Please enter a message.'
+    }
   ];
 
+  function setFieldError(field, message) {
+    field.error.textContent = message;
+    field.error.hidden = !message;
+    if (message) field.input.setAttribute('aria-invalid', 'true');
+    else field.input.removeAttribute('aria-invalid');
+  }
+
   function validateField(field) {
-    const invalid = !field.input.value.trim() || !field.input.validity.valid;
-    if (invalid) {
-      field.input.setAttribute('aria-invalid', 'true');
-      field.error.textContent = field.message;
-      field.error.hidden = false;
-    } else {
-      field.input.removeAttribute('aria-invalid');
-      field.error.textContent = '';
-      field.error.hidden = true;
-    }
-    return !invalid;
+    const value = field.input.value.trim();
+    const message = !value ? field.emptyMessage : (field.validate ? field.validate(value) : '');
+    setFieldError(field, message);
+    return !message;
   }
 
   fields.forEach((field) => {
     field.input.addEventListener('input', () => {
-      if (field.input.value || field.input.getAttribute('aria-invalid') === 'true') validateField(field);
-    });
-    field.input.addEventListener('blur', () => {
-      if (field.input.value || field.input.getAttribute('aria-invalid') === 'true') validateField(field);
+      if (field.input.getAttribute('aria-invalid') === 'true') validateField(field);
     });
   });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    status.textContent = '';
+
     const invalidFields = fields.filter((field) => !validateField(field));
-    const status = document.getElementById('form-status');
     if (invalidFields.length) {
       status.textContent = 'Please correct the highlighted fields.';
       invalidFields[0].input.focus();
-    } else {
-      status.textContent = 'Your entries look complete. This static form cannot send messages; please use the email link above.';
+      return;
     }
+
+    // This is a static form: do not transmit or store personal information.
+    status.textContent = 'Your entries look complete. Nothing was sent or stored; use the email link on this page to contact Hannah.';
+    form.reset();
+    fields.forEach((field) => setFieldError(field, ''));
   });
 })();

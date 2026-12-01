@@ -6,6 +6,7 @@
   <meta name="description" content="Contact Hannah Yawt for questions, collaborations, or opportunities.">
   <title>Contact | Hannah Yawt's Portfolio</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="contact-form.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -27,7 +28,7 @@
       <div>
         <p class="eyebrow">Get in touch</p>
         <h1 id="page-title">Let's Connect</h1>
-        <p>Feel free to reach out if you'd like to connect, collaborate, or ask a question. I am currently a student in Information Technology with a Cybersecurity concentration, and I would love to hear from you.</p>
+        <p>Use this form to check that your message details are complete. This static site does not send or store form submissions. To contact me, use the email link below.</p>
         <div class="contact-card">
           <h2>Contact Info</h2>
           <ul>
@@ -39,14 +40,14 @@
       </div>
       <div class="card form-card">
         <h2 id="form-title">Send a message</h2>
-        <p id="form-help">All fields are required. This demonstration form does not send or store messages; use the email link to contact me.</p>
+        <p id="form-help">All fields are required. Your entries stay in this browser; this form does not submit them to an external service.</p>
         <form id="contact-form" novalidate aria-describedby="form-help">
           <fieldset class="contact-fields" aria-describedby="form-help">
             <legend>Message details</legend>
             <div class="form-field">
-              <label for="name">Full name <span>(required)</span></label>
-              <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
-              <p class="field-error" id="name-error" aria-live="polite" hidden></p>
+              <label for="full-name">Full name <span>(required)</span></label>
+              <input id="full-name" name="fullName" type="text" autocomplete="name" required aria-describedby="full-name-error">
+              <p class="field-error" id="full-name-error" aria-live="polite" hidden></p>
             </div>
             <div class="form-field">
               <label for="email">Email address <span>(required)</span></label>
@@ -54,9 +55,9 @@
               <p class="field-error" id="email-error" aria-live="polite" hidden></p>
             </div>
             <div class="form-field">
-              <label for="subject">Subject or topic <span>(required)</span></label>
-              <input id="subject" name="subject" type="text" autocomplete="off" required aria-describedby="subject-error">
-              <p class="field-error" id="subject-error" aria-live="polite" hidden></p>
+              <label for="website">Website or GitHub URL <span>(required)</span></label>
+              <input id="website" name="website" type="url" placeholder="https://example.com" autocomplete="url" required aria-describedby="website-error">
+              <p class="field-error" id="website-error" aria-live="polite" hidden></p>
             </div>
             <div class="form-field">
               <label for="message">Message <span>(required)</span></label>
@@ -64,7 +65,7 @@
               <p class="field-error" id="message-error" aria-live="polite" hidden></p>
             </div>
           </fieldset>
-          <button class="button primary" type="submit">Check my message</button>
+          <button class="button primary" id="submit-btn" type="submit">Check my message</button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
