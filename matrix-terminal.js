@@ -1,9 +1,7 @@
 (() => {
   const canvas = document.getElementById('matrix-canvas');
-  if (!canvas) return;
-
-  const context = canvas.getContext('2d');
-  if (!context) return;
+  const context = canvas?.getContext('2d');
+  if (!canvas || !context) return;
 
   const root = document.documentElement;
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,29 +26,36 @@
     context.fillRect(0, 0, canvasWidth, canvasHeight);
   }
 
+  function drawStaticFrame() {
+    context.font = `${fontSize}px monospace`;
+    context.fillStyle = 'rgba(3, 10, 4, 0.16)';
+    context.fillRect(0, 0, canvasWidth, canvasHeight);
+    columns.forEach((drop, index) => {
+      context.fillStyle = matrixColor;
+      context.fillText(characters.charAt(Math.floor(Math.random() * characters.length)), index * fontSize, drop * fontSize);
+    });
+  }
+
   function drawFrame(timestamp) {
     animationFrame = window.requestAnimationFrame(drawFrame);
     if (timestamp - lastFrameTime < 50) return;
     lastFrameTime = timestamp;
-
     context.fillStyle = 'rgba(3, 10, 4, 0.08)';
     context.fillRect(0, 0, canvasWidth, canvasHeight);
     context.fillStyle = matrixColor;
     context.font = `${fontSize}px monospace`;
-
     columns.forEach((drop, index) => {
       const character = characters.charAt(Math.floor(Math.random() * characters.length));
       context.fillText(character, index * fontSize, drop * fontSize);
-      columns[index] = drop * fontSize > canvasHeight && Math.random() > 0.975
-        ? 0
-        : drop + 1;
+      columns[index] = drop * fontSize > canvasHeight && Math.random() > 0.975 ? 0 : drop + 1;
     });
   }
 
   function startRain() {
     window.cancelAnimationFrame(animationFrame);
     resizeCanvas();
-    if (!motionPreference.matches) animationFrame = window.requestAnimationFrame(drawFrame);
+    if (motionPreference.matches) drawStaticFrame();
+    else animationFrame = window.requestAnimationFrame(drawFrame);
   }
 
   window.addEventListener('resize', startRain, { passive: true });
@@ -59,10 +64,12 @@
 
   const graduationDate = new Date(2028, 4, 15, 9, 0, 0).getTime();
   const countdownDisplay = document.getElementById('countdown-display');
-  const dayValue = document.getElementById('days');
-  const hourValue = document.getElementById('hours');
-  const minuteValue = document.getElementById('minutes');
-  const secondValue = document.getElementById('seconds');
+  const countdownValues = {
+    days: document.getElementById('days'),
+    hours: document.getElementById('hours'),
+    minutes: document.getElementById('minutes'),
+    seconds: document.getElementById('seconds')
+  };
   let timerInterval;
 
   function updateCountdown() {
@@ -72,18 +79,17 @@
       countdownDisplay.textContent = '> GRADUATION_PROTOCOL_COMPLETE // CLASS OF 2028';
       return;
     }
-
-    dayValue.textContent = Math.floor(distance / 86400000).toString();
-    hourValue.textContent = String(Math.floor(distance / 3600000) % 24).padStart(2, '0');
-    minuteValue.textContent = String(Math.floor(distance / 60000) % 60).padStart(2, '0');
-    secondValue.textContent = String(Math.floor(distance / 1000) % 60).padStart(2, '0');
+    countdownValues.days.textContent = Math.floor(distance / 86400000).toString();
+    countdownValues.hours.textContent = String(Math.floor(distance / 3600000) % 24).padStart(2, '0');
+    countdownValues.minutes.textContent = String(Math.floor(distance / 60000) % 60).padStart(2, '0');
+    countdownValues.seconds.textContent = String(Math.floor(distance / 1000) % 60).padStart(2, '0');
   }
 
   updateCountdown();
   if (graduationDate > Date.now()) timerInterval = window.setInterval(updateCountdown, 1000);
 
-  const updateButton = document.getElementById('update-btn');
-  const statusMessage = document.getElementById('status-message');
+  const decryptButton = document.getElementById('decrypt-btn');
+  const transmissionText = document.getElementById('transmission-text');
   const transmissions = [
     'WAKE UP, NEO... Spring 2028 graduation is approaching.',
     'SIGNAL LOCKED: All degree requirements tracking on schedule.',
@@ -91,75 +97,67 @@
     'ENCRYPTED PACKET: Follow the white rabbit to commencement.'
   ];
   let messageIndex = 0;
-  updateButton.addEventListener('click', () => {
-    statusMessage.textContent = transmissions[messageIndex];
+  decryptButton.addEventListener('click', () => {
+    transmissionText.textContent = transmissions[messageIndex];
     messageIndex = (messageIndex + 1) % transmissions.length;
   });
 
-  const textInput = document.getElementById('text-input');
-  const colorInput = document.getElementById('color-input');
-  const previewBox = document.getElementById('preview-box');
-  const previewText = document.getElementById('preview-text');
-  const defaultPreview = 'Type below or pick a hue to shift the Matrix rain & terminal frequency...';
+  const overrideSignal = document.getElementById('override-signal');
+  const overrideStatus = document.getElementById('override-status');
+  const overridePanel = document.getElementById('override-panel');
+  const colorInput = document.getElementById('rain-color');
+  const defaultOverrideText = 'Type below or pick a hue to shift the Matrix rain & terminal frequency...';
 
-  textInput.addEventListener('input', (event) => {
-    const signal = event.target.value.trim();
-    if (signal) {
-      previewText.textContent = `> OVERRIDE ACTIVE: ${signal}`;
-      previewBox.classList.add('highlighted');
-      previewText.style.letterSpacing = '1.5px';
-    } else {
-      previewText.textContent = defaultPreview;
-      previewBox.classList.remove('highlighted');
-      previewText.style.letterSpacing = 'normal';
-    }
+  overrideSignal.addEventListener('input', () => {
+    const signal = overrideSignal.value.trim();
+    overrideStatus.textContent = signal ? `> OVERRIDE ACTIVE: ${signal}` : defaultOverrideText;
+    overridePanel.classList.toggle('highlighted', Boolean(signal));
   });
 
-  colorInput.addEventListener('input', (event) => {
-    matrixColor = event.target.value;
+  colorInput.addEventListener('input', () => {
+    matrixColor = colorInput.value;
     root.style.setProperty('--matrix-color', matrixColor);
-    previewText.style.textShadow = `0 0 10px ${matrixColor}`;
   });
 
   const objectiveForm = document.getElementById('objective-form');
-  const itemInput = document.getElementById('item-input');
-  const itemList = document.getElementById('item-list');
+  const objectiveInput = document.getElementById('new-objective');
+  const objectivesList = document.getElementById('objectives-list');
   const objectiveStatus = document.getElementById('objective-status');
-
-  function addDirective(text) {
-    const listItem = document.createElement('li');
-    listItem.className = 'list-item';
-
-    const label = document.createElement('span');
-    label.textContent = `> ${text}`;
-
-    const deleteButton = document.createElement('button');
-    deleteButton.type = 'button';
-    deleteButton.textContent = '[ PURGE ]';
-    deleteButton.className = 'delete-btn';
-    deleteButton.setAttribute('aria-label', `Remove objective: ${text}`);
-    deleteButton.addEventListener('click', () => {
-      listItem.remove();
-      objectiveStatus.textContent = `Objective removed: ${text}`;
-    });
-
-    listItem.appendChild(label);
-    listItem.appendChild(deleteButton);
-    itemList.appendChild(listItem);
-  }
 
   objectiveForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    const directive = itemInput.value.trim();
-    if (!directive) {
-      itemInput.focus();
+    const text = objectiveInput.value.trim();
+    if (!text) {
+      objectiveInput.focus();
       return;
     }
-    addDirective(directive);
-    objectiveStatus.textContent = `Objective added: ${directive}`;
-    itemInput.value = '';
-    itemInput.focus();
+
+    const item = document.createElement('li');
+    const label = document.createElement('span');
+    const prompt = document.createElement('span');
+    prompt.setAttribute('aria-hidden', 'true');
+    prompt.textContent = '> ';
+    label.append(prompt, document.createTextNode(text));
+
+    const purgeButton = document.createElement('button');
+    purgeButton.type = 'button';
+    purgeButton.className = 'purge-btn';
+    purgeButton.textContent = '[[ PURGE ]]';
+    purgeButton.setAttribute('aria-label', `Remove objective: ${text}`);
+    item.append(label, purgeButton);
+    objectivesList.appendChild(item);
+
+    objectiveStatus.textContent = `Objective added: ${text}`;
+    objectiveInput.value = '';
+    objectiveInput.focus();
   });
 
-  addDirective('Complete Spring 2028 capstone');
+  objectivesList.addEventListener('click', (event) => {
+    const purgeButton = event.target.closest('.purge-btn');
+    if (!purgeButton) return;
+    const item = purgeButton.closest('li');
+    const label = item.querySelector('span').textContent.replace(/^>\s*/, '');
+    item.remove();
+    objectiveStatus.textContent = `Objective removed: ${label}`;
+  });
 })();

@@ -11,50 +11,63 @@
 <body>
   <canvas id="matrix-canvas" aria-hidden="true"></canvas>
 
-  <main class="container">
-    <header class="terminal-header">
-      <span class="blink" aria-hidden="true">█</span> SYSTEM://SPRING_2028_COUNTDOWN
-    </header>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="terminal-banner">
+    <h1>SYSTEM://SPRING_2028_COUNTDOWN</h1>
+  </header>
 
-    <section class="card" aria-labelledby="countdown-title">
-      <h2 id="countdown-title">&gt; GRADUATION_PROTOCOL [MAY 15, 2028]</h2>
-      <div id="countdown-display" class="timer-grid" role="timer" aria-label="Time remaining until graduation" aria-live="off">
-        <div class="time-box"><span id="days" class="time-val">--</span><span class="time-lbl">DAYS</span></div>
-        <div class="time-box"><span id="hours" class="time-val">--</span><span class="time-lbl">HRS</span></div>
-        <div class="time-box"><span id="minutes" class="time-val">--</span><span class="time-lbl">MINS</span></div>
-        <div class="time-box"><span id="seconds" class="time-val">--</span><span class="time-lbl">SECS</span></div>
+  <main id="main-content" class="terminal-shell">
+    <section class="terminal-panel" aria-labelledby="heading-countdown">
+      <h2 id="heading-countdown"><span aria-hidden="true">&gt; </span>GRADUATION_PROTOCOL [MAY 15, 2028]</h2>
+      <div id="countdown-display" class="countdown-grid" role="timer" aria-label="Time remaining until graduation" aria-live="off">
+        <div class="time-box"><span id="days" class="time-value">--</span><small>DAYS</small></div>
+        <div class="time-box"><span id="hours" class="time-value">--</span><small>HRS</small></div>
+        <div class="time-box"><span id="minutes" class="time-value">--</span><small>MINS</small></div>
+        <div class="time-box"><span id="seconds" class="time-value">--</span><small>SECS</small></div>
       </div>
     </section>
 
-    <section class="card" aria-labelledby="transmission-title">
-      <h2 id="transmission-title">&gt; TRANSMISSION_STATUS</h2>
-      <p id="status-message" aria-live="polite">Awaiting operator input... Click below to decrypt next message.</p>
-      <button id="update-btn" type="button">[ DECRYPT MESSAGE ]</button>
+    <section class="terminal-panel" aria-labelledby="heading-transmission">
+      <h2 id="heading-transmission"><span aria-hidden="true">&gt; </span>TRANSMISSION_STATUS</h2>
+      <p id="transmission-text" aria-live="polite">Awaiting operator input... Click below to decrypt next message.</p>
+      <button id="decrypt-btn" type="button">[ DECRYPT MESSAGE ]</button>
     </section>
 
-    <section id="preview-box" class="card" aria-labelledby="signal-title">
-      <h2 id="signal-title">&gt; SIGNAL_&amp;_RAIN_OVERRIDE</h2>
-      <p id="preview-text">Type below or pick a hue to shift the Matrix rain &amp; terminal frequency...</p>
-      <div class="controls">
-        <label class="sr-only" for="text-input">Override signal</label>
-        <input type="text" id="text-input" placeholder="Enter override signal..." autocomplete="off">
-        <label class="sr-only" for="color-input">Matrix rain color</label>
-        <input type="color" id="color-input" value="#00ff41" title="Shift Matrix rain and terminal hue">
+    <section id="override-panel" class="terminal-panel" aria-labelledby="heading-override">
+      <h2 id="heading-override"><span aria-hidden="true">&gt; </span>SIGNAL_&amp;_RAIN_OVERRIDE</h2>
+      <p id="override-status" aria-live="polite">Type below or pick a hue to shift the Matrix rain &amp; terminal frequency...</p>
+
+      <div class="control-row">
+        <label for="override-signal">Override signal</label>
+        <input id="override-signal" name="overrideSignal" type="text" placeholder="Enter override signal..." autocomplete="off" maxlength="120">
+      </div>
+
+      <div class="control-row">
+        <label for="rain-color">Matrix rain color</label>
+        <input id="rain-color" name="rainColor" type="color" value="#00ff41">
       </div>
     </section>
 
-    <section class="card" aria-labelledby="objectives-title">
-      <h2 id="objectives-title">&gt; MISSION_OBJECTIVES</h2>
-      <form id="objective-form" class="controls">
-        <label class="sr-only" for="item-input">New mission objective</label>
-        <input type="text" id="item-input" placeholder="Insert new directive..." maxlength="120" required>
-        <button id="add-btn" type="submit">[ EXECUTE ]</button>
+    <section class="terminal-panel" aria-labelledby="heading-objectives">
+      <h2 id="heading-objectives"><span aria-hidden="true">&gt; </span>MISSION_OBJECTIVES</h2>
+      <form id="objective-form" class="control-row">
+        <label for="new-objective">New mission objective</label>
+        <input id="new-objective" name="newObjective" type="text" placeholder="Insert new directive..." maxlength="120" required>
+        <button type="submit">[[ EXECUTE ]]</button>
       </form>
-      <ul id="item-list" aria-label="Mission objectives"></ul>
+
+      <ul id="objectives-list" aria-label="Mission objectives">
+        <li>
+          <span><span aria-hidden="true">&gt; </span>Complete Spring 2028 capstone</span>
+          <button type="button" class="purge-btn" aria-label="Remove objective: Complete Spring 2028 capstone">[[ PURGE ]]</button>
+        </li>
+      </ul>
       <p id="objective-status" class="sr-only" role="status" aria-live="polite"></p>
     </section>
 
-    <p class="back-link"><a href="projects.html">&lt; Return to portfolio projects</a></p>
+    <nav class="return-navigation" aria-label="Return navigation">
+      <a href="projects.html">&lt; Return to portfolio projects</a>
+    </nav>
   </main>
 </body>
 </html>
