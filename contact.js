@@ -3,11 +3,13 @@
   if (!form) return;
 
   const status = document.getElementById('form-status');
+  const submitButton = document.getElementById('submit-btn');
   const fields = [
     {
       input: document.getElementById('full-name'),
       error: document.getElementById('full-name-error'),
-      emptyMessage: 'Please enter your full name.'
+      emptyMessage: 'Please enter your full name.',
+      validate: (value) => value.length >= 2 ? '' : 'Name must be at least 2 characters.'
     },
     {
       input: document.getElementById('email'),
@@ -20,7 +22,7 @@
     {
       input: document.getElementById('website'),
       error: document.getElementById('website-error'),
-      emptyMessage: 'Please enter a website URL.',
+      emptyMessage: 'Please enter a website or GitHub URL.',
       validate: (value) => {
         try {
           const parsed = new URL(value);
@@ -35,7 +37,8 @@
     {
       input: document.getElementById('message'),
       error: document.getElementById('message-error'),
-      emptyMessage: 'Please enter a message.'
+      emptyMessage: 'Please enter a message.',
+      validate: (value) => value.length >= 10 ? '' : 'Message must be at least 10 characters.'
     }
   ];
 
@@ -48,7 +51,7 @@
 
   function validateField(field) {
     const value = field.input.value.trim();
-    const message = !value ? field.emptyMessage : (field.validate ? field.validate(value) : '');
+    const message = !value ? field.emptyMessage : field.validate(value);
     setFieldError(field, message);
     return !message;
   }
@@ -63,7 +66,7 @@
     });
   });
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     status.className = '';
     status.textContent = '';
@@ -76,10 +79,41 @@
       return;
     }
 
-    // This static form validates locally; it does not transmit or store personal information.
-    status.className = 'success';
-    status.textContent = 'Your entries look complete. Nothing was sent or stored; use the email link on this page to contact Hannah.';
-    form.reset();
-    fields.forEach((field) => setFieldError(field, ''));
+    const originalButtonText = submitButton.textContent;
+    submitButton.disabled = true;
+    submitButton.textContent = 'Sending...';
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: '1bd6ba56-eb50-42bb-8261-44e29c51128b',
+          name: fields[0].input.value.trim(),
+          email: fields[1].input.value.trim(),
+          website: fields[2].input.value.trim(),
+          message: fields[3].input.value.trim()
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || `The service responded with status ${response.status}.`);
+      }
+
+      status.className = 'success';
+      status.textContent = `Thanks, ${fields[0].input.value.trim()}! Your message has been sent.`;
+      form.reset();
+      fields.forEach((field) => setFieldError(field, ''));
+    } catch (error) {
+      status.className = 'error';
+      status.textContent = `Unable to send your message. ${error.message || 'Please try again later.'}`;
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = originalButtonText;
+    }
   });
 })();
