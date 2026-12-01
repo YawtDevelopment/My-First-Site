@@ -56,21 +56,28 @@
   fields.forEach((field) => {
     field.input.addEventListener('input', () => {
       if (field.input.getAttribute('aria-invalid') === 'true') validateField(field);
+      if (status.className) {
+        status.className = '';
+        status.textContent = '';
+      }
     });
   });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    status.className = '';
     status.textContent = '';
 
     const invalidFields = fields.filter((field) => !validateField(field));
     if (invalidFields.length) {
+      status.className = 'error';
       status.textContent = 'Please correct the highlighted fields.';
       invalidFields[0].input.focus();
       return;
     }
 
-    // This is a static form: do not transmit or store personal information.
+    // This static form validates locally; it does not transmit or store personal information.
+    status.className = 'success';
     status.textContent = 'Your entries look complete. Nothing was sent or stored; use the email link on this page to contact Hannah.';
     form.reset();
     fields.forEach((field) => setFieldError(field, ''));
