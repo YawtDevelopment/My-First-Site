@@ -1,0 +1,51 @@
+/* Homepage hero and quick-focus layout. */
+.hero-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.8fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.hero-card .hero-copy { max-width: 44rem; }
+.focus-card {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+.focus-card h2 { margin-bottom: var(--space-2); }
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.home-grid > .card { min-width: 0; }
+.home-grid .button { margin-top: var(--space-1); }
+
+@media (max-width: 768px) {
+  .site-header .inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .nav-list {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .hero-card,
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+}
